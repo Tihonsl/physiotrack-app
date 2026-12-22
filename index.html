@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysioTrack AI</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .badge { background: rgba(56, 189, 248, 0.15); color: var(--accent); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.06); }
+    h1 { font-size: 20px; margin: 0; }
+    h2 { font-size: 15px; margin: 0 0 12px 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    button { border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-high { background: rgba(34, 197, 94, 0.2); color: var(--green); border: 1px solid var(--green); }
+    .btn-low { background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
+    .btn-inactive { opacity: 0.45; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .metric-box { background: rgba(15, 23, 42, 0.6); padding: 10px; border-radius: 12px; }
+    .metric-val { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .muscle-row { margin-bottom: 10px; }
+    .muscle-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+    .bar-bg { height: 8px; background: #0f172a; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width 0.4s ease; }
+    .workout-box { background: rgba(56, 189, 248, 0.08); border-left: 4px solid var(--accent); padding: 12px; border-radius: 8px; }
+    .weight-tag { font-size: 22px; font-weight: 800; color: var(--accent); margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>PhysioTrack AI</h1>
+    <span class="badge">Apple Health / Garmin Sync</span>
+  </div>
+
+  <div class="toggle-group">
+    <button id="btnHigh" class="btn-high" onclick="setScenario('high')">🟢 Норма (HRV +12%)</button>
+    <button id="btnLow" class="btn-low btn-inactive" onclick="setScenario('low')">🔴 Недосып (HRV -18%)</button>
+  </div>
+
+  <div class="card">
+    <h2>Биометрия с трекера (сегодня)</h2>
+    <div class="metrics">
+      <div class="metric-box"><div style="font-size:12px;color:var(--muted)">HRV</div><div id="hrvVal" class="metric-val" style="color:var(--green)">+12%</div></div>
+      <div class="metric-box"><div style="font-size:12px;color:var(--muted)">Сон</div><div id="sleepVal" class="metric-val">8.2 ч</div></div>
+      <div class="metric-box"><div style="font-size:12px;color:var(--muted)">Готовность</div><div id="readyVal" class="metric-val" style="color:var(--green)">96%</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Восстановление мышц (Upper / Lower)</h2>
+    <div class="muscle-row">
+      <div class="muscle-label"><span>Грудные мышцы</span><span id="chestPct">42%</span></div>
+      <div class="bar-bg"><div id="chestBar" class="bar-fill" style="width:42%;background:var(--red)"></div></div>
+    </div>
+    <div class="muscle-row">
+      <div class="muscle-label"><span>Спина и дельты</span><span id="backPct">78%</span></div>
+      <div class="bar-bg"><div id="backBar" class="bar-fill" style="width:78%;background:var(--yellow)"></div></div>
+    </div>
+    <div class="muscle-row" style="margin-bottom:0">
+      <div class="muscle-label"><span>Ноги (Квадрицепс / Бицепс бедра)</span><span id="legsPct">100%</span></div>
+      <div class="bar-bg"><div id="legsBar" class="bar-fill" style="width:100%;background:var(--green)"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Авторегуляция на тренировку: Lower A</h2>
+    <div class="workout-box">
+      <div style="font-size:13px;color:var(--muted)">Базовое упражнение: Приседания со штангой</div>
+      <div id="weightRec" class="weight-tag">102.5 кг × 4 подхода</div>
+      <div id="adviceText" style="font-size:13px;line-height:1.4">ЦНС полностью восстановлена. Алгоритм добавил +2.5 кг к прошлой сессии (100 кг при RPE 8.0).</div>
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+    function setScenario(mode) {
+      const high = mode === 'high';
+      document.getElementById('btnHigh').classList.toggle('btn-inactive', !high);
+      document.getElementById('btnLow').classList.toggle('btn-inactive', high);
+
+      document.getElementById('hrvVal').textContent = high ? '+12%' : '-18%';
+      document.getElementById('hrvVal').style.color = high ? 'var(--green)' : 'var(--red)';
+      document.getElementById('sleepVal').textContent = high ? '8.2 ч' : '5.4 ч';
+      document.getElementById('readyVal').textContent = high ? '96%' : '58%';
+      document.getElementById('readyVal').style.color = high ? 'var(--green)' : 'var(--red)';
+
+      document.getElementById('weightRec').textContent = high ? '102.5 кг × 4 подхода' : '92.5 кг × 3 подхода';
+      document.getElementById('adviceText').textContent = high
+        ? 'ЦНС полностью восстановлена. Алгоритм добавил +2.5 кг к прошлой сессии (100 кг при RPE 8.0).'
+        : 'Выявлено утомление ЦНС и недосып. Вес снижен на 7.5%, убран 1 рабочий подход для профилактики перетренированности.';
+    }
+  </script>
+</body>
+</html>
