@@ -28,7 +28,7 @@
     }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .badge {
-      font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
       background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.35);
       white-space: nowrap;
     }
@@ -67,17 +67,19 @@
       background: var(--card-2); color: var(--text); font-size: 14px;
     }
     .meal-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
-    .meal-sub { font-size: 11px; color: var(--muted); }
+    .meal-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .hidden { display: none; }
     .plan-box { background: var(--card-2); border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5; }
     .progress-wrap { margin-top: 8px; }
+    .check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .check-row input[type="checkbox"] { width: auto; accent-color: var(--accent-2); }
   </style>
 </head>
 <body>
   <div class="top">
     <div>
       <div style="font-weight:800;font-size:18px;">PhysioTrack AI</div>
-      <div id="subtitle" style="font-size:12px;color:var(--muted);">Бодибилдинг · Набор массы</div>
+      <div id="subtitle" style="font-size:12px;color:var(--muted);">Бодибилдинг · Набор массы · 80 кг</div>
     </div>
     <div class="badge" id="readinessBadge">Готовность 96%</div>
   </div>
@@ -194,145 +196,61 @@
       { name: "Кор / пресс", zone: "grip", val: 81 }
     ];
 
-    const SPORT_WORKOUTS = {
-      bodybuilding: { label: "Бодибилдинг", base: "Жим гантелей на наклонной + тяга верхнего блока", sets: 4, reps: "10–12" },
-      armwrestling: { label: "Армреслинг", base: "Подъём на пронацию с роликом + молотки + боковая тяга", sets: 4, reps: "12–15" },
-      powerlifting: { label: "Пауэрлифтинг", base: "Приседания со штангой / жим лёжа (базовый цикл)", sets: 5, reps: "3–5" },
-      general: { label: "Для себя", base: "Фулл-бади: жим, тяга, присед + кардио-заминка", sets: 3, reps: "10–15" }
+    const WORKOUT_PLANS_WEB = {
+      bodybuilding: {
+        label: "Бодибилдинг",
+        warmup: "5 мин кардио + мобилизация плеч/лопаток + 2 разминочных подхода",
+        items: [
+          ["Жим гантелей на наклонной (30°)", 4, "10–12", "RPE 8", "2–3 мин"],
+          ["Тяга верхнего блока широким хватом", 4, "10–12", "RPE 8", "2 мин"],
+          ["Жим лёжа в тренажёре / кроссовер", 3, "12–15", "RPE 8.5", "90 сек"],
+          ["Бицепс + трицепс (суперсет)", 3, "12–15", "RPE 8.5", "90 сек"],
+          ["Предплечья (сгибания / хват)", 3, "15–20", "RPE 8", "60 сек"],
+          ["Икроножные стоя", 4, "12–15", "RPE 8.5", "60–90 сек"]
+        ]
+      },
+      armwrestling: {
+        label: "Армреслинг",
+        warmup: "Суставная разминка кистей/локтей + резина 2×20",
+        items: [
+          ["Подъём на пронацию с роликом / лентой", 4, "12–15", "RPE 7.5–8", "2 мин"],
+          ["Боковая тяга на тросе / кистевой «крюк»", 4, "10–12", "RPE 8", "2 мин"],
+          ["Тяга к груди (толстый гриф)", 3, "10–12", "RPE 8", "2 мин"],
+          ["Молотки со смещением центра", 3, "12–15", "RPE 8.5", "90 сек"],
+          ["Разгибание кисти (предплечья)", 3, "15–20", "RPE 7.5", "60 сек"],
+          ["Трицепс на блоке (защита локтя)", 3, "12–15", "RPE 7.5", "90 сек"]
+        ]
+      },
+      powerlifting: {
+        label: "Пауэрлифтинг",
+        warmup: "8 мин мобилизации ТБС/грудного отдела + разминка до рабочего",
+        items: [
+          ["Приседания со штангой (база)", 5, "3–5", "RPE 8", "3–4 мин"],
+          ["Жим лёжа с паузой", 4, "4–6", "RPE 8", "3 мин"],
+          ["Румынская тяга / плинты", 3, "5–6", "RPE 7.5", "3 мин"],
+          ["Горизонтальная тяга", 3, "8–10", "RPE 7.5", "2 мин"],
+          ["Кор / антиротация", 3, "30–45 сек", "RPE 7", "60 сек"]
+        ]
+      },
+      general: {
+        label: "Для себя",
+        warmup: "5 мин кардио + суставная разминка всего тела",
+        items: [
+          ["Приседания в Смите / жим ногами", 3, "10–12", "RPE 7.5", "90–120 сек"],
+          ["Жим гантелей лёжа", 3, "10–12", "RPE 7.5", "90 сек"],
+          ["Тяга горизонтального блока", 3, "12–15", "RPE 7.5", "90 сек"],
+          ["Дельты + предплечья", 3, "15", "RPE 7.5", "60 сек"],
+          ["Икры + пресс", 3, "15–20", "RPE 7.5", "60 сек"]
+        ]
+      }
     };
 
     const GOAL_META = {
-      bulk: { label: "Набор массы", mult: 38, pRatio: 2.0 },
-      strength: { label: "Сила / пик", mult: 35, pRatio: 1.9 },
-      cut: { label: "Сушка / рекомпозиция", mult: 29, pRatio: 2.2 },
-      health: { label: "Поддержание", mult: 32, pRatio: 1.6 }
+      bulk: { label: "Набор массы", mult: 38, pRatio: 2.0, vol_mod: 1.0 },
+      strength: { label: "Сила / пик", mult: 35, pRatio: 1.9, vol_mod: 0.9 },
+      cut: { label: "Сушка / рекомпозиция", mult: 29, pRatio: 2.2, vol_mod: 0.85 },
+      health: { label: "Поддержание", mult: 32, pRatio: 1.6, vol_mod: 0.8 }
     };
 
     const params = new URLSearchParams(location.search);
-    let state = JSON.parse(localStorage.getItem("pt_state_v2") || "null") || {
-      mode: "high",
-      sport: "bodybuilding",
-      goal: "bulk",
-      weight: 80,
-      filter: "all",
-      meals: []
-    };
-
-    if (params.get("sport") && SPORT_WORKOUTS[params.get("sport")]) state.sport = params.get("sport");
-    if (params.get("goal") && GOAL_META[params.get("goal")]) state.goal = params.get("goal");
-    if (params.get("mode") && ["high", "low"].includes(params.get("mode"))) state.mode = params.get("mode");
-    if (params.get("weight")) {
-      const w = Number(params.get("weight"));
-      if (w >= 35 && w <= 220) state.weight = w;
-    }
-
-    function saveState() { localStorage.setItem("pt_state_v2", JSON.stringify(state)); }
-    function setMode(m) { state.mode = m; saveState(); render(); }
-    function setFilter(f) { state.filter = f; saveState(); render(); }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".tab").forEach(el => el.classList.toggle("active", el.dataset.tab === tab));
-      ["train", "muscles", "food", "profile"].forEach(id => {
-        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
-      });
-    }
-
-    function saveProfile() {
-      state.sport = document.getElementById("sportSelect").value;
-      state.goal = document.getElementById("goalSelect").value;
-      state.weight = Math.max(35, Math.min(220, Number(document.getElementById("weightInput").value) || 80));
-      saveState();
-      render();
-    }
-
-    function addPresetMeal() {
-      const [name, kcal, p, c, f] = document.getElementById("presetMeal").value.split("|");
-      state.meals.push({ name, kcal: +kcal, p: +p, c: +c, f: +f });
-      saveState();
-      render();
-    }
-
-    function addCustomMeal() {
-      const name = (document.getElementById("customName").value || "").trim() || "Свой приём пищи";
-      const kcal = Math.max(0, Number(document.getElementById("customKcal").value) || 0);
-      const p = Math.max(0, Number(document.getElementById("customP").value) || 0);
-      const c = Math.max(0, Number(document.getElementById("customC").value) || 0);
-      const f = Math.max(0, Number(document.getElementById("customF").value) || 0);
-      if (!kcal) return;
-      state.meals.push({ name, kcal, p, c, f });
-      document.getElementById("customName").value = "";
-      document.getElementById("customKcal").value = "";
-      document.getElementById("customP").value = "";
-      document.getElementById("customC").value = "";
-      document.getElementById("customF").value = "";
-      saveState();
-      render();
-    }
-
-    function clearMeals() { state.meals = []; saveState(); render(); }
-
-    function barColor(v) { return v >= 80 ? "var(--accent-2)" : v >= 55 ? "var(--warn)" : "var(--bad)"; }
-
-    function render() {
-      const sport = SPORT_WORKOUTS[state.sport];
-      const goal = GOAL_META[state.goal];
-      const isHigh = state.mode === "high";
-      const kcalTarget = Math.round(state.weight * goal.mult * (isHigh ? 1.0 : 0.95));
-      const proteinTarget = Math.round(state.weight * goal.pRatio);
-
-      document.getElementById("sportSelect").value = state.sport;
-      document.getElementById("goalSelect").value = state.goal;
-      document.getElementById("weightInput").value = state.weight;
-      document.getElementById("subtitle").textContent = `${sport.label} · ${goal.label} · ${state.weight} кг`;
-      document.getElementById("readinessBadge").textContent = isHigh ? "Готовность 96%" : "Готовность 58%";
-      document.getElementById("hrvVal").textContent = isHigh ? "+12%" : "-18%";
-      document.getElementById("sleepVal").textContent = isHigh ? "8.2 ч" : "5.4 ч";
-      document.getElementById("kcalTargetVal").textContent = kcalTarget;
-
-      const sets = isHigh ? sport.sets : Math.max(2, sport.sets - 1);
-      const note = isHigh
-        ? "ЦНС в норме: разрешена плановая прогрессия (+2.5% к рабочему весу)."
-        : "Недосып / утомление ЦНС: снизь вес на 7.5%, убери отказные подходы, добавь предплечья/мобильность.";
-      document.getElementById("workoutPlan").innerHTML =
-        `<b>Фокус:</b> ${sport.base}<br><b>Объём:</b> ${sets} подхода × ${sport.reps} повт.<br><br>${note}`;
-
-      document.querySelectorAll("#filterChips .chip").forEach(c => c.classList.toggle("active", c.dataset.f === state.filter));
-      document.getElementById("musclesList").innerHTML = MUSCLES
-        .filter(m => state.filter === "all" || m.zone === state.filter)
-        .map(m => {
-          const val = isHigh ? m.val : Math.max(30, m.val - 12);
-          return `<div class="muscle">
-            <div class="muscle-head"><span>${m.name}</span><span>${val}%</span></div>
-            <div class="bar"><div class="fill" style="width:${val}%;background:${barColor(val)}"></div></div>
-          </div>`;
-        }).join("");
-
-      const sum = state.meals.reduce(
-        (a, x) => ({ kcal: a.kcal + x.kcal, p: a.p + x.p, c: a.c + x.c, f: a.f + x.f }),
-        { kcal: 0, p: 0, c: 0, f: 0 }
-      );
-      const pct = Math.min(100, Math.round((sum.kcal / Math.max(1, kcalTarget)) * 100));
-      document.getElementById("sumKcal").textContent = sum.kcal;
-      document.getElementById("sumP").textContent = sum.p + " г";
-      document.getElementById("sumC").textContent = `${sum.c}/${sum.f} г`;
-      document.getElementById("kcalPct").textContent = pct + "%";
-      document.getElementById("kcalBar").style.width = pct + "%";
-
-      document.getElementById("mealsList").innerHTML = state.meals.map(m =>
-        `<div class="meal-item">
-          <div><div>${m.name}</div><div class="meal-sub">Б ${m.p} · У ${m.c} · Ж ${m.f} г</div></div>
-          <b>${m.kcal} ккал</b>
-        </div>`
-      ).join("") || `<div class="meal-sub" style="margin-top:8px;">Пока пусто — добавь приём пищи выше.</div>`;
-
-      document.getElementById("dietPlan").innerHTML =
-        `Ориентир: <b>${kcalTarget} ккал</b>, белок ~<b>${proteinTarget} г/сут</b>.<br>` +
-        `1. Завтрак: овсянка, яйца/протеин, ягоды.<br>` +
-        `2. Обед: крупа (рис/гречка), мясо или рыба, овощи.<br>` +
-        `3. Перекус: творог/греческий йогурт + орехи.<br>` +
-        `4. Ужин: нежирный белок + тушёные овощи.`;
-    }
-    render();
-  </script>
-</body>
-</html>
+    let state = JSON
